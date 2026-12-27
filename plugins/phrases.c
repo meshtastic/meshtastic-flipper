@@ -2,9 +2,9 @@
 // Phrase sets, a plugin: canned-message lists as files, one message a line, in
 // /ext/apps_data/meshtastic/phrases (made with hiking, event and festival sets to start
 // with). Pick one, see it, and OK makes it the radio's list.
-#include "../mt_icons.h"
-#include "../mt_plugin.h"
-#include "../mt_view_header.h"
+#include "../src/mt_icons.h"
+#include "../src/mt_plugin.h"
+#include "../src/mt_view_header.h"
 
 #include <gui/elements.h>
 #include <storage/storage.h>

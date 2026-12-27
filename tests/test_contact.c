@@ -1,7 +1,7 @@
 // Host test for mt_contact. Built by run_tests.sh.
 // SPDX-License-Identifier: GPL-3.0-only
-#include "../mt_contact.h"
-#include "../mt_link.h"
+#include "../src/mt_contact.h"
+#include "../src/mt_link.h"
 
 #include <assert.h>
 #include <stdio.h>

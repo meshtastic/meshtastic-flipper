@@ -1,6 +1,6 @@
 // Host test for mt_channels. Built by run_tests.sh.
 // SPDX-License-Identifier: GPL-3.0-only
-#include "../mt_channels.h"
+#include "../src/mt_channels.h"
 
 #include <assert.h>
 #include <stdio.h>

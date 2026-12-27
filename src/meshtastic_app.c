@@ -1,12 +1,11 @@
 // Meshtastic for Flipper Zero
 // SPDX-License-Identifier: GPL-3.0-only
+#include "mt_view_list.h"
+#include "mt_view_keyboard.h"
 #include "mt_prof.h"
 #include <dolphin/dolphin.h>
 #include <furi.h>
 #include <gui/gui.h>
-#include <gui/modules/submenu.h>
-#include <gui/modules/text_input.h>
-#include <gui/modules/variable_item_list.h>
 #include <gui/view_dispatcher.h>
 #include <datetime/datetime.h>
 #include <flipper_application/plugins/composite_resolver.h>
@@ -168,7 +167,7 @@ typedef struct {
     MtPluginHost host;
     MtViewAlarm* alarm;
     MtViewSensors* sensors;
-    VariableItem* morse_wpm_item;
+    MtListItem* morse_wpm_item;
     // A message on its way to the vibration motor: the notification service reads it from
     // here while it plays, so it is kept until the next one (worker thread only).
     MtAppMorse* morse;
@@ -189,13 +188,13 @@ typedef struct {
     Storage* storage;
     MtCapture* capture;
     FuriString* log_lines; // worker thread only
-    VariableItemList* settings_list;
-    VariableItem* clock_offset_item;
+    MtList* settings_list;
+    MtListItem* clock_offset_item;
     MtSettings settings; // written on the GUI thread, read by the worker: plain flags
-    Submenu* node_menu;
+    MtList* node_menu;
     uint32_t node_menu_num; // the node the menu is for
     char node_menu_title[MT_LONG_NAME_LEN];
-    TextInput* text_input;
+    MtKeyboard* text_input;
     char text[MT_MESSAGE_LEN]; // what the keyboard is writing
     uint32_t text_to; // and who it is for
     uint8_t text_channel;
@@ -909,38 +908,38 @@ static void mt_app_node_menu(void* ctx, uint32_t to, uint8_t channel) {
     snprintf(
         app->node_menu_title, sizeof(app->node_menu_title), "%s", node ? node->long_name : "Node");
     mt_model_unlock(app->model);
-    submenu_reset(app->node_menu);
-    submenu_set_header(app->node_menu, app->node_menu_title);
-    submenu_add_item(
+    mt_list_reset(app->node_menu);
+    mt_list_set_header(app->node_menu, app->node_menu_title);
+    mt_list_add_item(
         app->node_menu, "Send a message", MtNodeMenuMessage, mt_app_node_menu_picked, app);
-    submenu_add_item(app->node_menu, "Show on map", MtNodeMenuMap, mt_app_node_menu_picked, app);
-    submenu_add_item(
+    mt_list_add_item(app->node_menu, "Show on map", MtNodeMenuMap, mt_app_node_menu_picked, app);
+    mt_list_add_item(
         app->node_menu, "Trace the route", MtNodeMenuTrace, mt_app_node_menu_picked, app);
     mt_model_lock(app->model);
     bool friend = mt_model_is_friend(app->model, to);
     mt_model_unlock(app->model);
-    submenu_add_item(
+    mt_list_add_item(
         app->node_menu,
         friend ? "Unmark as friend" : "Mark as friend",
         MtNodeMenuFriend,
         mt_app_node_menu_picked,
         app);
-    submenu_set_selected_item(app->node_menu, MtNodeMenuMessage);
-    view_set_previous_callback(submenu_get_view(app->node_menu), mt_app_back_to_node);
+    mt_list_set_selected_item(app->node_menu, MtNodeMenuMessage);
+    view_set_previous_callback(mt_list_get_view(app->node_menu), mt_app_back_to_node);
     view_dispatcher_switch_to_view(app->view_dispatcher, MtViewIdNodeMenu);
 }
 
 // OK on our own radio's page: what can be done with it.
 static void mt_app_own_menu(void* ctx) {
     MtApp* app = ctx;
-    submenu_reset(app->node_menu);
-    submenu_set_header(app->node_menu, "This radio");
-    submenu_add_item(
+    mt_list_reset(app->node_menu);
+    mt_list_set_header(app->node_menu, "This radio");
+    mt_list_add_item(
         app->node_menu, "Share contact", MtNodeMenuShare, mt_app_node_menu_picked, app);
-    submenu_add_item(
+    mt_list_add_item(
         app->node_menu, "Location tag", MtNodeMenuPlace, mt_app_node_menu_picked, app);
-    submenu_set_selected_item(app->node_menu, MtNodeMenuShare);
-    view_set_previous_callback(submenu_get_view(app->node_menu), mt_app_back_to_node);
+    mt_list_set_selected_item(app->node_menu, MtNodeMenuShare);
+    view_set_previous_callback(mt_list_get_view(app->node_menu), mt_app_back_to_node);
     view_dispatcher_switch_to_view(app->view_dispatcher, MtViewIdNodeMenu);
 }
 
@@ -1018,17 +1017,17 @@ static void mt_app_type(void* ctx, uint32_t to, uint8_t channel) {
     // The keyboard is made the first time it is wanted: it is a lot of memory for
     // something many never open.
     if(!app->text_input) {
-        app->text_input = text_input_alloc();
-        text_input_set_result_callback(
+        app->text_input = mt_keyboard_alloc();
+        mt_keyboard_set_result_callback(
             app->text_input, mt_app_typed, app, app->text, sizeof(app->text), true);
-        view_set_previous_callback(text_input_get_view(app->text_input), mt_app_back_to_canned);
+        view_set_previous_callback(mt_keyboard_get_view(app->text_input), mt_app_back_to_canned);
         view_dispatcher_add_view(
-            app->view_dispatcher, MtViewIdText, text_input_get_view(app->text_input));
+            app->view_dispatcher, MtViewIdText, mt_keyboard_get_view(app->text_input));
     }
     app->text[0] = '\0';
     app->text_to = to;
     app->text_channel = channel;
-    text_input_set_header_text(app->text_input, to == MT_BROADCAST ? "Message" : "Direct message");
+    mt_keyboard_set_header(app->text_input, to == MT_BROADCAST ? "Message" : "Direct message");
     view_dispatcher_switch_to_view(app->view_dispatcher, MtViewIdText);
 }
 
@@ -1045,8 +1044,8 @@ static void mt_app_morse_wpm_show(MtApp* app) {
     char text[8];
     snprintf(text, sizeof(text), "%u", app->settings.morse_wpm);
     if(!app->morse_wpm_item) return; // the settings screen is not built
-    variable_item_set_current_value_index(app->morse_wpm_item, app->settings.morse_wpm - 5);
-    variable_item_set_current_value_text(app->morse_wpm_item, text);
+    mt_list_item_set_value_index(app->morse_wpm_item, app->settings.morse_wpm - 5);
+    mt_list_item_set_value_text(app->morse_wpm_item, text);
 }
 
 // The keyer's Up and Down: the speed is one setting for keying and for the vibro.
@@ -1057,35 +1056,35 @@ static void mt_app_morse_speed(void* ctx, uint8_t wpm) {
     mt_settings_save(app->storage, &app->settings);
 }
 
-static void mt_app_morse_wpm_changed(VariableItem* item) {
-    MtApp* app = variable_item_get_context(item);
-    app->settings.morse_wpm = (uint8_t)(variable_item_get_current_value_index(item) + 5);
+static void mt_app_morse_wpm_changed(MtListItem* item) {
+    MtApp* app = mt_list_item_get_context(item);
+    app->settings.morse_wpm = (uint8_t)(mt_list_item_get_value_index(item) + 5);
     mt_app_morse_wpm_show(app);
     mt_settings_save(app->storage, &app->settings);
 }
 
-static void mt_app_friend_alert_show(VariableItem* item, MtFriendAlert value) {
+static void mt_app_friend_alert_show(MtListItem* item, MtFriendAlert value) {
     static const char* const names[] = {"Off", "Friends", "+ favs"};
-    variable_item_set_current_value_index(item, (uint8_t)value);
-    variable_item_set_current_value_text(item, names[value]);
+    mt_list_item_set_value_index(item, (uint8_t)value);
+    mt_list_item_set_value_text(item, names[value]);
 }
 
-static void mt_app_friend_alert_changed(VariableItem* item) {
-    MtApp* app = variable_item_get_context(item);
-    app->settings.friend_alert = (MtFriendAlert)variable_item_get_current_value_index(item);
+static void mt_app_friend_alert_changed(MtListItem* item) {
+    MtApp* app = mt_list_item_get_context(item);
+    app->settings.friend_alert = (MtFriendAlert)mt_list_item_get_value_index(item);
     mt_app_friend_alert_show(item, app->settings.friend_alert);
     mt_settings_save(app->storage, &app->settings);
 }
 
-static void mt_app_morse_vibro_show(VariableItem* item, MtMorseVibro value) {
+static void mt_app_morse_vibro_show(MtListItem* item, MtMorseVibro value) {
     static const char* const names[] = {"Off", "DMs", "All"};
-    variable_item_set_current_value_index(item, (uint8_t)value);
-    variable_item_set_current_value_text(item, names[value]);
+    mt_list_item_set_value_index(item, (uint8_t)value);
+    mt_list_item_set_value_text(item, names[value]);
 }
 
-static void mt_app_morse_vibro_changed(VariableItem* item) {
-    MtApp* app = variable_item_get_context(item);
-    app->settings.morse_vibro = (MtMorseVibro)variable_item_get_current_value_index(item);
+static void mt_app_morse_vibro_changed(MtListItem* item) {
+    MtApp* app = mt_list_item_get_context(item);
+    app->settings.morse_vibro = (MtMorseVibro)mt_list_item_get_value_index(item);
     mt_app_morse_vibro_show(item, app->settings.morse_vibro);
     mt_settings_save(app->storage, &app->settings);
 }
@@ -1158,12 +1157,12 @@ static void mt_app_node_menu_picked(void* ctx, uint32_t index) {
 
 // ---- settings: each row is a flag, On or Off
 
-static void mt_app_setting_changed(VariableItem* item) {
-    MtApp* app = variable_item_get_context(item);
-    bool on = variable_item_get_current_value_index(item) == 1;
-    variable_item_set_current_value_text(item, on ? "On" : "Off");
+static void mt_app_setting_changed(MtListItem* item) {
+    MtApp* app = mt_list_item_get_context(item);
+    bool on = mt_list_item_get_value_index(item) == 1;
+    mt_list_item_set_value_text(item, on ? "On" : "Off");
     // Which flag: the rows are in the struct's order.
-    uint8_t row = variable_item_list_get_selected_item_index(app->settings_list);
+    uint8_t row = mt_list_get_selected_item_index(app->settings_list);
     bool* flags[] = {
         &app->settings.buzz,
         &app->settings.blink,
@@ -1183,32 +1182,32 @@ static void mt_app_setting_changed(VariableItem* item) {
     mt_view_canned_set_morse_enabled(app->canned, app->settings.morse_keyer);
 }
 
-static void mt_app_baud_show(VariableItem* item, uint32_t baud) {
+static void mt_app_baud_show(MtListItem* item, uint32_t baud) {
     char text[8];
     for(uint8_t i = 0; i < MT_BAUD_COUNT; i++) {
-        if(mt_bauds[i] == baud) variable_item_set_current_value_index(item, i);
+        if(mt_bauds[i] == baud) mt_list_item_set_value_index(item, i);
     }
     snprintf(text, sizeof(text), "%lu", baud);
-    variable_item_set_current_value_text(item, text);
+    mt_list_item_set_value_text(item, text);
 }
 
-static void mt_app_baud_changed(VariableItem* item) {
-    MtApp* app = variable_item_get_context(item);
-    app->settings.baud = mt_bauds[variable_item_get_current_value_index(item)];
+static void mt_app_baud_changed(MtListItem* item) {
+    MtApp* app = mt_list_item_get_context(item);
+    app->settings.baud = mt_bauds[mt_list_item_get_value_index(item)];
     mt_app_baud_show(item, app->settings.baud);
     mt_settings_save(app->storage, &app->settings);
     mt_proto_set_baud(app->proto, app->settings.baud);
 }
 
-static void mt_app_alarm_show(VariableItem* item, MtAlarmSetting alarm) {
+static void mt_app_alarm_show(MtListItem* item, MtAlarmSetting alarm) {
     static const char* const names[] = {"Off", "Sensors", "+ bell"};
-    variable_item_set_current_value_index(item, (uint8_t)alarm);
-    variable_item_set_current_value_text(item, names[alarm]);
+    mt_list_item_set_value_index(item, (uint8_t)alarm);
+    mt_list_item_set_value_text(item, names[alarm]);
 }
 
-static void mt_app_alarm_changed(VariableItem* item) {
-    MtApp* app = variable_item_get_context(item);
-    app->settings.alarm = (MtAlarmSetting)variable_item_get_current_value_index(item);
+static void mt_app_alarm_changed(MtListItem* item) {
+    MtApp* app = mt_list_item_get_context(item);
+    app->settings.alarm = (MtAlarmSetting)mt_list_item_get_value_index(item);
     mt_app_alarm_show(item, app->settings.alarm);
     mt_settings_save(app->storage, &app->settings);
 }
@@ -1228,17 +1227,16 @@ static void mt_app_clock_offset_show(MtApp* app) {
         int32_t a = minutes < 0 ? -minutes : minutes;
         snprintf(text, sizeof(text), "%c%ld:%02ld", minutes < 0 ? '-' : '+', a / 60, a % 60);
     }
-    variable_item_set_current_value_index(
+    mt_list_item_set_value_index(
         app->clock_offset_item,
         (uint8_t)((minutes - MT_APP_CLOCK_FIRST_MIN) / MT_APP_CLOCK_STEP_MIN));
-    variable_item_set_current_value_text(app->clock_offset_item, text);
+    mt_list_item_set_value_text(app->clock_offset_item, text);
 }
 
-static void mt_app_clock_offset_changed(VariableItem* item) {
-    MtApp* app = variable_item_get_context(item);
+static void mt_app_clock_offset_changed(MtListItem* item) {
+    MtApp* app = mt_list_item_get_context(item);
     app->settings.clock_offset_min =
-        MT_APP_CLOCK_FIRST_MIN +
-        variable_item_get_current_value_index(item) * MT_APP_CLOCK_STEP_MIN;
+        MT_APP_CLOCK_FIRST_MIN + mt_list_item_get_value_index(item) * MT_APP_CLOCK_STEP_MIN;
     app->settings.clock_source = MtClockOffsetChosen;
     mt_app_clock_offset_show(app);
     mt_settings_save(app->storage, &app->settings);
@@ -1246,10 +1244,9 @@ static void mt_app_clock_offset_changed(VariableItem* item) {
 }
 
 static void mt_app_settings_add(MtApp* app, const char* label, bool on) {
-    VariableItem* item =
-        variable_item_list_add(app->settings_list, label, 2, mt_app_setting_changed, app);
-    variable_item_set_current_value_index(item, on ? 1 : 0);
-    variable_item_set_current_value_text(item, on ? "On" : "Off");
+    MtListItem* item = mt_list_add(app->settings_list, label, 2, mt_app_setting_changed, app);
+    mt_list_item_set_value_index(item, on ? 1 : 0);
+    mt_list_item_set_value_text(item, on ? "On" : "Off");
 }
 
 static MtApp* mt_app_instance; // for Back callbacks, whose context is a view's
@@ -1265,7 +1262,8 @@ static uint32_t mt_app_back_from_settings(void* ctx) {
 // The settings screen is built as it opens and freed as it is left: its rows hold some
 // 5 KB of the heap, and it is seldom open.
 static void mt_app_settings_build(MtApp* app) {
-    app->settings_list = variable_item_list_alloc();
+    app->settings_list = mt_list_alloc();
+    mt_list_set_header(app->settings_list, "Settings");
     mt_app_settings_add(app, "Buzz on DM", app->settings.buzz);
     mt_app_settings_add(app, "Blink LED", app->settings.blink);
     mt_app_settings_add(app, "Speaker", app->settings.speaker);
@@ -1276,34 +1274,31 @@ static void mt_app_settings_build(MtApp* app) {
     mt_app_settings_add(app, "Morse keyer", app->settings.morse_keyer);
     mt_app_settings_add(app, "Desk clock", app->settings.desk_clock);
     mt_app_alarm_show(
-        variable_item_list_add(app->settings_list, "Alarm", 3, mt_app_alarm_changed, app),
+        mt_list_add(app->settings_list, "Alarm", 3, mt_app_alarm_changed, app),
         app->settings.alarm);
     mt_app_friend_alert_show(
-        variable_item_list_add(
-            app->settings_list, "Friend near", 3, mt_app_friend_alert_changed, app),
+        mt_list_add(app->settings_list, "Friend near", 3, mt_app_friend_alert_changed, app),
         app->settings.friend_alert);
     mt_app_morse_vibro_show(
-        variable_item_list_add(
-            app->settings_list, "Morse vibro", 3, mt_app_morse_vibro_changed, app),
+        mt_list_add(app->settings_list, "Morse vibro", 3, mt_app_morse_vibro_changed, app),
         app->settings.morse_vibro);
     app->morse_wpm_item =
-        variable_item_list_add(app->settings_list, "Morse wpm", 26, mt_app_morse_wpm_changed, app);
+        mt_list_add(app->settings_list, "Morse wpm", 26, mt_app_morse_wpm_changed, app);
     mt_app_morse_wpm_show(app);
     mt_app_baud_show(
-        variable_item_list_add(app->settings_list, "Baud", MT_BAUD_COUNT, mt_app_baud_changed, app),
+        mt_list_add(app->settings_list, "Baud", MT_BAUD_COUNT, mt_app_baud_changed, app),
         app->settings.baud);
-    app->clock_offset_item = variable_item_list_add(
+    app->clock_offset_item = mt_list_add(
         app->settings_list, "Flipper UTC", MT_APP_CLOCK_STEPS, mt_app_clock_offset_changed, app);
-    view_set_previous_callback(
-        variable_item_list_get_view(app->settings_list), mt_app_back_from_settings);
+    view_set_previous_callback(mt_list_get_view(app->settings_list), mt_app_back_from_settings);
     view_dispatcher_add_view(
-        app->view_dispatcher, MtViewIdSettings, variable_item_list_get_view(app->settings_list));
+        app->view_dispatcher, MtViewIdSettings, mt_list_get_view(app->settings_list));
 }
 
 static void mt_app_settings_free(MtApp* app) {
     if(!app->settings_list) return;
     view_dispatcher_remove_view(app->view_dispatcher, MtViewIdSettings);
-    variable_item_list_free(app->settings_list);
+    mt_list_free(app->settings_list);
     app->settings_list = NULL;
     app->morse_wpm_item = NULL;
     app->clock_offset_item = NULL;
@@ -1326,19 +1321,19 @@ static void mt_app_read_new(void* ctx) {
 // OK on the home screen (or held): the map first, then settings, badge, polls, the clock...
 static void mt_app_home_menu(void* ctx) {
     MtApp* app = ctx;
-    submenu_reset(app->node_menu);
-    submenu_set_header(app->node_menu, "Meshtastic");
-    submenu_add_item(app->node_menu, "Map", MtHomeMenuMap, mt_app_node_menu_picked, app);
-    submenu_add_item(app->node_menu, "Settings", MtHomeMenuSettings, mt_app_node_menu_picked, app);
-    submenu_add_item(app->node_menu, "Badge", MtHomeMenuBadge, mt_app_node_menu_picked, app);
-    submenu_add_item(app->node_menu, "Poll", MtHomeMenuPolls, mt_app_node_menu_picked, app);
-    submenu_add_item(app->node_menu, "Desk clock", MtHomeMenuClock, mt_app_node_menu_picked, app);
-    submenu_add_item(
+    mt_list_reset(app->node_menu);
+    mt_list_set_header(app->node_menu, "Meshtastic");
+    mt_list_add_item(app->node_menu, "Map", MtHomeMenuMap, mt_app_node_menu_picked, app);
+    mt_list_add_item(app->node_menu, "Settings", MtHomeMenuSettings, mt_app_node_menu_picked, app);
+    mt_list_add_item(app->node_menu, "Badge", MtHomeMenuBadge, mt_app_node_menu_picked, app);
+    mt_list_add_item(app->node_menu, "Poll", MtHomeMenuPolls, mt_app_node_menu_picked, app);
+    mt_list_add_item(app->node_menu, "Desk clock", MtHomeMenuClock, mt_app_node_menu_picked, app);
+    mt_list_add_item(
         app->node_menu, "Phrase sets", MtHomeMenuPhrases, mt_app_node_menu_picked, app);
-    submenu_add_item(app->node_menu, "Huddle", MtHomeMenuHuddle, mt_app_node_menu_picked, app);
-    submenu_add_item(app->node_menu, "Crowd gauge", MtHomeMenuCrowd, mt_app_node_menu_picked, app);
-    submenu_set_selected_item(app->node_menu, MtHomeMenuMap);
-    view_set_previous_callback(submenu_get_view(app->node_menu), mt_app_back_to_connect);
+    mt_list_add_item(app->node_menu, "Huddle", MtHomeMenuHuddle, mt_app_node_menu_picked, app);
+    mt_list_add_item(app->node_menu, "Crowd gauge", MtHomeMenuCrowd, mt_app_node_menu_picked, app);
+    mt_list_set_selected_item(app->node_menu, MtHomeMenuMap);
+    view_set_previous_callback(mt_list_get_view(app->node_menu), mt_app_back_to_connect);
     view_dispatcher_switch_to_view(app->view_dispatcher, MtViewIdNodeMenu);
 }
 
@@ -1713,10 +1708,10 @@ static MtApp* mt_app_alloc(void) {
     view_set_previous_callback(app->trace_stub, mt_app_back_to_node);
     view_dispatcher_add_view(app->view_dispatcher, MtViewIdTrace, app->trace_stub);
 
-    app->node_menu = submenu_alloc();
-    view_set_previous_callback(submenu_get_view(app->node_menu), mt_app_back_to_node);
+    app->node_menu = mt_list_alloc();
+    view_set_previous_callback(mt_list_get_view(app->node_menu), mt_app_back_to_node);
     view_dispatcher_add_view(
-        app->view_dispatcher, MtViewIdNodeMenu, submenu_get_view(app->node_menu));
+        app->view_dispatcher, MtViewIdNodeMenu, mt_list_get_view(app->node_menu));
     mt_mem_mark("blank, trace stub, node menu");
 
     mt_app_apply_clock(app);
@@ -1778,11 +1773,11 @@ static void mt_app_free(MtApp* app) {
     view_dispatcher_remove_view(app->view_dispatcher, MtViewIdBlank);
     view_free(app->blank);
     view_dispatcher_remove_view(app->view_dispatcher, MtViewIdNodeMenu);
-    submenu_free(app->node_menu);
+    mt_list_free(app->node_menu);
     mt_app_settings_free(app);
     if(app->text_input) {
         view_dispatcher_remove_view(app->view_dispatcher, MtViewIdText);
-        text_input_free(app->text_input);
+        mt_keyboard_free(app->text_input);
     }
     view_dispatcher_remove_view(app->view_dispatcher, MtViewIdNodes);
     mt_view_nodes_free(app->nodes);

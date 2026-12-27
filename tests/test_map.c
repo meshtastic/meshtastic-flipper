@@ -2,8 +2,8 @@
 // (the VLA at zooms 6-10), or MT_MAP_FILE. With MT_MAP_PBM set to a folder, the pictures
 // are written there to look at. Built by run_tests.sh.
 // SPDX-License-Identifier: GPL-3.0-only
-#include "../mt_geo.h"
-#include "../mt_map.h"
+#include "../src/mt_geo.h"
+#include "../src/mt_map.h"
 
 #include <assert.h>
 #include <stdio.h>

@@ -1,6 +1,6 @@
 // Host test for mt_geo, against libm's haversine. Built by run_tests.sh.
 // SPDX-License-Identifier: GPL-3.0-only
-#include "../mt_geo.h"
+#include "../src/mt_geo.h"
 
 #include <assert.h>
 #include <math.h>

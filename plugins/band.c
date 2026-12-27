@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // The band noise scan, as a plugin.
-#include "../mt_icons.h"
-#include "../mt_plugin.h"
-#include "../mt_view_band.h"
+#include "../src/mt_icons.h"
+#include "../src/mt_plugin.h"
+#include "../src/mt_view_band.h"
 
 typedef struct {
     const MtPluginHost* host;

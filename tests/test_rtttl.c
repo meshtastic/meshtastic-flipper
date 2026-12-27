@@ -1,6 +1,6 @@
 // Host test for mt_rtttl. Built by run_tests.sh.
 // SPDX-License-Identifier: GPL-3.0-only
-#include "../mt_rtttl.h"
+#include "../src/mt_rtttl.h"
 
 #include <assert.h>
 #include <stdio.h>

@@ -156,6 +156,8 @@ misc-fixed by `tools/gen_font.py`.
 
 ## Layout
 
+The app's sources are in `src/`; the plugins' entry points in `plugins/`.
+
 | File | What it does |
 | --- | --- |
 | `meshtastic_app.c` | The app: screens, menus, settings, notifications, plugins |
@@ -172,7 +174,6 @@ misc-fixed by `tools/gen_font.py`.
 | `mt_wx.c`, `mt_wx_radio.c` | 433 MHz weather sensors (decoders ported from Flipper's Weather Station app) |
 | `mt_rtttl.c`, `mt_morse.c`, `mt_sha256.c`, `mt_qr.c` | Ringtones, Morse, key fingerprints, QR codes |
 | `mt_view_*.c` | The screens |
-| `plugins/` | The plugins' entry points |
 | `app_api_table.cpp`, `app_api_table_i.h` | The app's functions for its plugins |
 | `tools/` | Generators, the emulator and demo scripts, the screenshot tour, `mapslim.py` |
 | `tests/` | Host tests and their fixtures |

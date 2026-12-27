@@ -7,7 +7,7 @@ enjoy."), as u8g2 carries it: https://github.com/olikraus/u8g2/tree/master/tools
 The Flipper's firmware lends an app only its own three fonts, the smallest of which makes a
 four-character short name 26 pixels wide; in this one it is 16.
 
-    tools/gen_font.py 4x6.bdf mt_font_small.c [name]
+    tools/gen_font.py 4x6.bdf src/mt_font_small.c [name]
 
 Printable ASCII only. Each glyph is the font's whole cell, a byte a row, bit 7 leftmost.
 """

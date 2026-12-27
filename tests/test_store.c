@@ -1,6 +1,6 @@
 // Host test for mt_store: the hash spreads node numbers, and records merge right.
 // SPDX-License-Identifier: GPL-3.0-only
-#include "../mt_store.h"
+#include "../src/mt_store.h"
 
 #include <assert.h>
 #include <stdio.h>

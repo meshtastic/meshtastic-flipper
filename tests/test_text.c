@@ -1,6 +1,6 @@
 // Host test for mt_text. Built by run_tests.sh.
 // SPDX-License-Identifier: GPL-3.0-only
-#include "../mt_text.h"
+#include "../src/mt_text.h"
 
 #include <assert.h>
 #include <stdio.h>

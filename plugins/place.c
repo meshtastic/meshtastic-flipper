@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Place, as a plugin (mt_plugin.h).
-#include "../mt_icons.h"
-#include "../mt_plugin.h"
-#include "../mt_view_chirpy.h"
-#include "../mt_view_place.h"
+#include "../src/mt_icons.h"
+#include "../src/mt_plugin.h"
+#include "../src/mt_view_chirpy.h"
+#include "../src/mt_view_place.h"
 
 static void set(void* context, int32_t lat_i, int32_t lon_i, const int32_t* alt_m) {
     const MtPluginHost* host = context;

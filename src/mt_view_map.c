@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "mt_view_map.h"
+#include "mt_icons.h"
 
 #include "mt_geo.h"
 #include "mt_map.h"
@@ -299,6 +300,15 @@ static void mt_view_map_draw(Canvas* canvas, void* model) {
     mt_view_map_text(canvas, MT_MAP_W, MT_MAP_H - 1, zoom, boxes, &count, room, true);
     if(vm->have_map)
         mt_view_map_text(canvas, 0, MT_MAP_H - 1, "(c)OSM", boxes, &count, room, true);
+    // The logo in the top left: names keep out of its corner.
+    const int16_t logo_box[4] = {0, 0, 18, 12};
+    memcpy(boxes[count++], logo_box, sizeof(logo_box));
+    // The logo, its black only: what is under it shows through.
+    if(mt_icon_logo) {
+        canvas_set_bitmap_mode(canvas, true);
+        canvas_draw_icon(canvas, 1, 1, mt_icon_logo);
+        canvas_set_bitmap_mode(canvas, false);
+    }
 
     // The nodes, over the map: the focus ringed and named, this radio hollow.
     for(uint8_t i = 0; i < vm->mark_count; i++) {

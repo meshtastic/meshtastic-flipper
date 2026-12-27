@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "mt_view_alarm.h"
+#include "mt_icons.h"
 #include "mt_prof.h"
 #include "mt_text.h"
 #include "mt_view_text.h"
@@ -81,6 +82,13 @@ static void mt_view_alarm_draw_body(Canvas* canvas, void* _model) {
     mt_model_unlock(m);
     canvas_set_font(canvas, FontSecondary);
     canvas_draw_str_aligned(canvas, 127, 62, AlignRight, AlignBottom, "OK: quiet");
+    // The logo, its black only: what is under it shows through.
+    if(mt_icon_logo) {
+        canvas_set_bitmap_mode(canvas, true);
+        canvas_draw_icon(canvas, 1, 1, mt_icon_logo);
+        canvas_set_bitmap_mode(canvas, false);
+    }
+
     canvas_set_color(canvas, ColorBlack);
 }
 

@@ -1,6 +1,6 @@
 // Host test for mt_morse. Built by run_tests.sh.
 // SPDX-License-Identifier: GPL-3.0-only
-#include "../mt_morse.h"
+#include "../src/mt_morse.h"
 
 #include <assert.h>
 #include <stdio.h>

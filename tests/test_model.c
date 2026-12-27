@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // The node table's emoji names: kept apart, in blocks, and freed as nodes leave.
-#include "../mt_model.h"
+#include "../src/mt_model.h"
 
 #include <stdio.h>
 

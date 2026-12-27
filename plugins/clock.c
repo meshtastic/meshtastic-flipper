@@ -2,9 +2,11 @@
 // Desk clock, a plugin: the time large, the unread count and the last message, for a
 // Flipper docked on USB power. It comes up when USB power does (and from the home menu),
 // and goes when it does, or with Back or OK.
-#include "../mt_icons.h"
-#include "../mt_plugin.h"
-#include "../mt_text.h"
+#include "../src/mt_icons.h"
+#include "../src/mt_plugin.h"
+
+#define MT_CLOCK_TIME_X 19 // the logo before it
+#include "../src/mt_text.h"
 
 #include <datetime/datetime.h>
 #include <furi_hal_rtc.h>
@@ -29,7 +31,13 @@ static void mt_clock_draw(Canvas* canvas, void* _model) {
     canvas_set_color(canvas, ColorBlack);
     canvas_set_font(canvas, FontBigNumbers);
     snprintf(line, sizeof(line), "%02u:%02u", t.hour, t.minute);
-    canvas_draw_str_aligned(canvas, 0, 16, AlignLeft, AlignBottom, line);
+    canvas_draw_str_aligned(canvas, MT_CLOCK_TIME_X, 16, AlignLeft, AlignBottom, line);
+    // The logo, its black only: what is under it shows through.
+    if(mt_icon_logo) {
+        canvas_set_bitmap_mode(canvas, true);
+        canvas_draw_icon(canvas, 0, 3, mt_icon_logo);
+        canvas_set_bitmap_mode(canvas, false);
+    }
 
     static const char* const days[] = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
     canvas_set_font(canvas, FontSecondary);

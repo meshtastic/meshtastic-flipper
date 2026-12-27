@@ -1,7 +1,7 @@
 // Host test for mt_qr: links of the sizes Meshtastic makes fit the screen, and come out as
 // QR codes (decoded back with the zbar library when it is installed; see run_tests.sh).
 // SPDX-License-Identifier: GPL-3.0-only
-#include "../mt_qr.h"
+#include "../src/mt_qr.h"
 
 #include <assert.h>
 #include <stdio.h>

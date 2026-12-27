@@ -3,10 +3,10 @@
 // replies (a message that is just the number) as they come, one vote a node, the last one
 // counting. The questions are lines of /ext/apps_data/meshtastic/polls.txt,
 // "Question?|answer|answer|...", made with a few to start with when it is not there.
-#include "../mt_icons.h"
-#include "../mt_plugin.h"
-#include "../mt_text.h"
-#include "../mt_view_header.h"
+#include "../src/mt_icons.h"
+#include "../src/mt_plugin.h"
+#include "../src/mt_text.h"
+#include "../src/mt_view_header.h"
 
 #include <gui/elements.h>
 #include <storage/storage.h>

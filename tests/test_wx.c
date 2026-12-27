@@ -1,6 +1,6 @@
 // Host test for mt_wx: pulses as a sensor sends them, in; its reading, out.
 // SPDX-License-Identifier: GPL-3.0-only
-#include "../mt_wx.h"
+#include "../src/mt_wx.h"
 
 #include <assert.h>
 #include <stdio.h>

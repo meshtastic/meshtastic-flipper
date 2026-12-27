@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // The channels page, as a plugin (mt_plugin.h): loaded when it is paged to.
-#include "../mt_icons.h"
-#include "../mt_plugin.h"
-#include "../mt_view_channels.h"
-#include "../mt_view_chirpy.h"
+#include "../src/mt_icons.h"
+#include "../src/mt_plugin.h"
+#include "../src/mt_view_channels.h"
+#include "../src/mt_view_chirpy.h"
 
 static const MtPluginHost* channels_host; // for plugin_free, which is given only the view
 

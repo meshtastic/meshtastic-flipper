@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // The map, as a plugin (mt_plugin.h): opened on a node (host->to) or on the whole mesh (0).
-#include "../mt_plugin.h"
-#include "../mt_view_map.h"
+#include "../src/mt_icons.h"
+#include "../src/mt_plugin.h"
+#include "../src/mt_view_map.h"
 
 static void* plugin_alloc(const MtPluginHost* host) {
+    mt_icon_logo = host->logo;
     return mt_view_map_alloc(host->model, host->to);
 }
 

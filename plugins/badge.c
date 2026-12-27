@@ -7,15 +7,15 @@
 // NFC cannot be a tag and read one at once: the badge is a tag for a second and a bit, then
 // a reader for a moment, round and round, with a random lag so that two badges held
 // together soon catch each other the right way round.
-#include "../mt_contact.h"
-#include "../mt_emoji.h"
-#include "../mt_text.h"
-#include "../mt_font_big.h"
-#include "../mt_icons.h"
-#include "../mt_link.h"
-#include "../mt_nfc.h"
-#include "../mt_plugin.h"
-#include "../mt_view_chirpy.h"
+#include "../src/mt_contact.h"
+#include "../src/mt_emoji.h"
+#include "../src/mt_text.h"
+#include "../src/mt_font_big.h"
+#include "../src/mt_icons.h"
+#include "../src/mt_link.h"
+#include "../src/mt_nfc.h"
+#include "../src/mt_plugin.h"
+#include "../src/mt_view_chirpy.h"
 
 #include <furi_hal_random.h>
 #include <storage/storage.h>

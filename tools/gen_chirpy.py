@@ -314,7 +314,7 @@ def main() -> int:
     save("chirpy_antenna", antenna)
 
     # where they go, as a header for the app
-    hdr = pathlib.Path(sys.argv[2]).parent.parent / "mt_chirpy_parts.h"
+    hdr = pathlib.Path(sys.argv[2]).parent.parent / "src" / "mt_chirpy_parts.h"
     keyframes = mt_keyframes()
     lines = [
         "// Made by tools/gen_chirpy.py: where Chirpy's parts go, and his animations. Do not edit.",

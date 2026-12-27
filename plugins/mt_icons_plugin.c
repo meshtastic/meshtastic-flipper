@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // In a plugin: the app's pictures, set from MtPluginHost as it loads.
-#include "../mt_icons.h"
+#include "../src/mt_icons.h"
 
 #include <stddef.h>
 

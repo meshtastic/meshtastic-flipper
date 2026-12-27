@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def parts():
-    hdr = (ROOT / "mt_chirpy_parts.h").read_text()
+    hdr = (ROOT / "src" / "mt_chirpy_parts.h").read_text()
     k = {m[1]: int(m[2]) for m in re.finditer(r"#define MT_CHIRPY_(\w+) (-?\d+)", hdr)}
     img = {}
     for p in (ROOT / "images").glob("chirpy_*.png"):

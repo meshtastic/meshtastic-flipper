@@ -2,13 +2,13 @@
 // Huddle, a plugin: one Flipper makes a private channel with a random key and puts it on
 // its radio; friends tap the Flipper (Channels: + Join by NFC, or a phone) to add it to
 // theirs. A group channel in ten seconds, no typing, no QR code.
-#include "../mt_channels.h"
-#include "../mt_icons.h"
-#include "../mt_link.h"
-#include "../mt_nfc.h"
-#include "../mt_plugin.h"
-#include "../mt_view_chirpy.h"
-#include "../mt_view_header.h"
+#include "../src/mt_channels.h"
+#include "../src/mt_icons.h"
+#include "../src/mt_link.h"
+#include "../src/mt_nfc.h"
+#include "../src/mt_plugin.h"
+#include "../src/mt_view_chirpy.h"
+#include "../src/mt_view_header.h"
 
 #include <furi_hal_random.h>
 #include <gui/elements.h>

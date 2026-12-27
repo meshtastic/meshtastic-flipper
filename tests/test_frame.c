@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "../mt_frame.h"
+#include "../src/mt_frame.h"
 #include <pb_decode.h>
 #include <pb_encode.h>
 #include <meshtastic/mesh.pb.h>

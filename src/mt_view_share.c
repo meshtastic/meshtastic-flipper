@@ -3,6 +3,7 @@
 #include "mt_channels.h"
 #include "mt_link.h"
 #include "mt_nfc.h"
+#include "mt_icons.h"
 #include "mt_qr.h"
 #include "mt_view_chirpy.h"
 #include "mt_view_header.h"
@@ -65,9 +66,15 @@ static void mt_view_share_draw_qr(Canvas* canvas, MtViewShareModel* vm) {
     for(size_t len = strlen(what); len && canvas_string_width(canvas, what) > 60;) {
         what[--len] = '\0';
     }
-    canvas_draw_str(canvas, 67, 12, "Scan it in");
-    canvas_draw_str(canvas, 67, 22, "the app:");
-    canvas_draw_str(canvas, 67, 34, what);
+    // The logo, its black only: what is under it shows through.
+    if(mt_icon_logo) {
+        canvas_set_bitmap_mode(canvas, true);
+        canvas_draw_icon(canvas, 67, 1, mt_icon_logo);
+        canvas_set_bitmap_mode(canvas, false);
+    }
+    canvas_draw_str(canvas, 67, 24, "Scan it in");
+    canvas_draw_str(canvas, 67, 34, "the app:");
+    canvas_draw_str(canvas, 67, 46, what);
     canvas_draw_str(canvas, 67, 62, "> NFC tag");
 }
 

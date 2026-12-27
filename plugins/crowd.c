@@ -2,9 +2,9 @@
 // Crowd gauge, a plugin: how many different nodes were heard today, counted in the node
 // store on the SD card (so past the few dozen the app keeps in memory), and a graph of the
 // day by quarter hour: the event filling up and emptying.
-#include "../mt_icons.h"
-#include "../mt_plugin.h"
-#include "../mt_view_header.h"
+#include "../src/mt_icons.h"
+#include "../src/mt_plugin.h"
+#include "../src/mt_view_header.h"
 
 #include <datetime/datetime.h>
 #include <furi_hal_rtc.h>

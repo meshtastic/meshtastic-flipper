@@ -1,6 +1,6 @@
 // Host test for mt_sha256, against FIPS 180-4's examples and a long message.
 // SPDX-License-Identifier: GPL-3.0-only
-#include "../mt_sha256.h"
+#include "../src/mt_sha256.h"
 
 #include <assert.h>
 #include <stdio.h>

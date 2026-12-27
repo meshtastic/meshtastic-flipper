@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // A traceroute's screen, as a plugin (mt_plugin.h): the app asks the radio, then loads it.
-#include "../mt_icons.h"
-#include "../mt_plugin.h"
-#include "../mt_view_chirpy.h"
-#include "../mt_view_trace.h"
+#include "../src/mt_icons.h"
+#include "../src/mt_plugin.h"
+#include "../src/mt_view_chirpy.h"
+#include "../src/mt_view_trace.h"
 
 static void* plugin_alloc(const MtPluginHost* host) {
     mt_icon_logo = host->logo;
