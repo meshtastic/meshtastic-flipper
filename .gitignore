@@ -1,0 +1,10 @@
+dist/
+.ufbt/
+.vscode/
+.clang-format
+.clangd
+.editorconfig
+*.fap
+__pycache__/
+.emu/
+.DS_Store
