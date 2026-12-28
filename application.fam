@@ -7,8 +7,8 @@ App(
     stack_size=2560,  # about 1 KB used at most (mesh mem), and it comes out of the heap
     fap_category="GPIO",
     fap_version="1.0",
-    fap_description="Official Meshtastic app: messages, nodes, offline maps, NFC contacts and LoRa band scans over GPIO",
-    fap_author="Garth Vander Houwen",
+    fap_description="Official Meshtastic app: off-grid messages, maps and NFC sharing. Needs a Meshtastic radio.",
+    fap_author="Meshtastic LLC",
     fap_weburl="https://github.com/meshtastic/meshtastic-flipper",
     fap_icon="icon.png",
     fap_icon_assets="images",

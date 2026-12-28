@@ -16,7 +16,8 @@ radio, speaker and vibration motor with the mesh.
 - A Flipper Zero on the current release firmware.
 - A Meshtastic radio wired to the Flipper's GPIO header: the radio's TX to pin 14 (RX), its
   RX to pin 13 (TX), and GND to GND. The app turns on the Flipper's 5 V pin (pin 1), which
-  can power the radio.
+  can power the radio. If the radio also has its own USB cable or battery connected,
+  leave the 5 V wire off and power it from one source.
 - On the radio, the Serial module set up for the app, from a phone app or the CLI:
 
   ```sh
